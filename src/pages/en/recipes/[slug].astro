@@ -147,7 +147,11 @@ const updatedDate = dateFormatter.format(
 
     {
       recipe.data.galleries.map((gallery) => (
-        <ImageMosaic label={gallery.label} images={gallery.images} />
+        <ImageMosaic
+          label={gallery.label}
+          layout={gallery.layout}
+          images={gallery.images}
+        />
       ))
     }
 

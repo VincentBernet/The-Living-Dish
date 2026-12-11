@@ -74,6 +74,7 @@ const recipeSchema = z.object({
     .array(
       z.object({
         label: z.string(),
+        layout: z.enum(["grid", "stack"]).optional(),
         images: z.array(
           z.object({
             src: z.string(),
@@ -101,7 +102,7 @@ const recipeSchema = z.object({
   sources: z
     .array(
       z.object({
-        type: z.enum(["article", "video"]),
+        type: z.enum(["article", "video", "PDF"]),
         title: z.string(),
         author: z.string(),
         url: z.url(),

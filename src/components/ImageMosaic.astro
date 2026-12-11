@@ -2,6 +2,7 @@
 interface Props {
   label: string;
   caption?: string;
+  layout?: "grid" | "stack";
   images: {
     src: string;
     alt: string;
@@ -9,11 +10,17 @@ interface Props {
   }[];
 }
 
-const { label, caption, images } = Astro.props;
+const { label, caption, layout = "grid", images } = Astro.props;
 ---
 
 <figure class="recipe-mosaic mt-6" aria-label={label}>
-  <div class="grid grid-cols-2 gap-3">
+  <div
+    class:list={[
+      "grid",
+      layout === "stack" ? "grid-cols-1" : "grid-cols-2",
+      "gap-3",
+    ]}
+  >
     {
       images.map((image) => (
         <img
