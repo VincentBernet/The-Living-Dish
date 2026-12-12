@@ -5,6 +5,7 @@ import Footnote from "../../../components/Footnote.astro";
 import ImageMosaic from "../../../components/ImageMosaic.astro";
 import HandwrittenNote from "../../../components/HandwrittenNote.astro";
 import Layout from "../../../layouts/Layout.astro";
+import RecipeCover from "../../../components/RecipeCover.astro";
 import StepList from "../../../components/StepList.astro";
 import ServingsScaler from "../../../components/ServingsScaler";
 import { getServingsUnit } from "../../../lib/servings";
@@ -88,10 +89,10 @@ const updatedDate = dateFormatter.format(
 
     {
       recipe.data.image && (
-        <img
+        <RecipeCover
           src={recipe.data.image}
           alt={recipe.data.title}
-          class="mb-10 aspect-[4/3] w-full rounded-lg object-cover"
+          caption={recipe.data.imageCaption}
         />
       )
     }

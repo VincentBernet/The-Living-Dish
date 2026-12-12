@@ -20,6 +20,7 @@ const recipeSchema = z.object({
   difficulty: z.enum(["easy", "medium", "hard"]),
   tags: z.array(z.string()).default([]),
   image: z.string().optional(),
+  imageCaption: z.string().optional(),
   socialImage: z.string().optional(),
   ingredientsImage: z.string().optional(),
   ingredientsImageOrientation: z

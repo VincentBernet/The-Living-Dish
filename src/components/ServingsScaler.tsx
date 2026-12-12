@@ -13,6 +13,7 @@ interface Props {
   servingsUnit?: ServingsUnit;
   locale: Locale;
   title: string;
+  showMeasurementSystemToggle?: boolean;
   ingredientsImage?: string;
   ingredientsImageOrientation?: "horizontal" | "vertical";
   imageAlt: string;
@@ -24,6 +25,7 @@ export default function ServingsScaler({
   servingsUnit,
   locale,
   title,
+  showMeasurementSystemToggle = false,
   ingredientsImage,
   ingredientsImageOrientation = "horizontal",
   imageAlt,
@@ -55,27 +57,29 @@ export default function ServingsScaler({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between md:col-span-2">
         <h2 className="text-2xl font-serif font-bold text-warm-900">{title}</h2>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <div
-            role="group"
-            aria-label={labels[locale].measurementSystem}
-            className="inline-flex shrink-0 rounded-md border border-warm-200 bg-white p-0.5"
-          >
-            {(["us", "metric"] as const).map((system) => (
-              <button
-                key={system}
-                type="button"
-                aria-pressed={measurementSystem === system}
-                onClick={() => setMeasurementSystem(system)}
-                className={`rounded px-2.5 py-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                  measurementSystem === system
-                    ? "cursor-default bg-accent text-white"
-                    : "cursor-pointer text-warm-800 hover:bg-warm-100"
-                }`}
-              >
-                {system === "us" ? "US" : "Metric"}
-              </button>
-            ))}
-          </div>
+          {showMeasurementSystemToggle && (
+            <div
+              role="group"
+              aria-label={labels[locale].measurementSystem}
+              className="inline-flex shrink-0 rounded-md border border-warm-200 bg-white p-0.5"
+            >
+              {(["us", "metric"] as const).map((system) => (
+                <button
+                  key={system}
+                  type="button"
+                  aria-pressed={measurementSystem === system}
+                  onClick={() => setMeasurementSystem(system)}
+                  className={`rounded px-2.5 py-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    measurementSystem === system
+                      ? "cursor-default bg-accent text-white"
+                      : "cursor-pointer text-warm-800 hover:bg-warm-100"
+                  }`}
+                >
+                  {system === "us" ? "US" : "Metric"}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex shrink-0 items-center gap-2">
             <label
               htmlFor="servings"

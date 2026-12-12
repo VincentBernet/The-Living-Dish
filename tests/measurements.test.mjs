@@ -224,7 +224,7 @@ test("counts, unknown measures and unquantified ingredients stay intact", () => 
   }
 });
 
-test("switching systems preserves servings, source data and footnote references", async () => {
+test("the optional toggle preserves servings, data and footnotes", async () => {
   for (const locale of ["fr", "en"]) {
     const state = [];
     let cursor = 0;
@@ -262,7 +262,7 @@ test("switching systems preserves servings, source data and footnote references"
       imageAlt: "Ingredients",
       servingsUnit: { singular: "jar", plural: "jars" },
     };
-    function render() {
+    function render(showMeasurementSystemToggle) {
       cursor = 0;
       const nodes = [];
       function visit(node) {
@@ -271,7 +271,7 @@ test("switching systems preserves servings, source data and footnote references"
         nodes.push(node);
         visit(node.props?.children);
       }
-      visit(ServingsScaler(props));
+      visit(ServingsScaler({ ...props, showMeasurementSystemToggle }));
       return nodes;
     }
     const button = (nodes, label) =>
@@ -279,16 +279,24 @@ test("switching systems preserves servings, source data and footnote references"
         (node) => node.type === "button" && node.props.children === label,
       );
     const reference = (nodes) => nodes.find((node) => node.type === "a");
-    let nodes = render();
+    const defaultNodes = render();
+    assert.equal(button(defaultNodes, "Metric"), undefined);
+    assert.equal(button(defaultNodes, "US"), undefined);
+    assert.match(
+      reference(defaultNodes).props["aria-label"],
+      /^100 g peanuts,/,
+    );
+
+    let nodes = render(true);
     assert.equal(button(nodes, "Metric").props["aria-pressed"], true);
     assert.equal(button(nodes, "US").props["aria-pressed"], false);
     assert.match(reference(nodes).props["aria-label"], /^100 g peanuts,/);
     button(nodes, "US").props.onClick();
-    nodes = render();
+    nodes = render(true);
     assert.equal(button(nodes, "US").props["aria-pressed"], true);
     assert.match(reference(nodes).props["aria-label"], /^3\.53 oz peanuts,/);
     button(nodes, "+").props.onClick();
-    nodes = render();
+    nodes = render(true);
     assert.match(reference(nodes).props["aria-label"], /^7\.05 oz peanuts,/);
     assert.equal(nodes.find((node) => node.type === "input").props.value, 2);
     assert.equal(
@@ -296,7 +304,7 @@ test("switching systems preserves servings, source data and footnote references"
       "Jars",
     );
     button(nodes, "Metric").props.onClick();
-    nodes = render();
+    nodes = render(true);
     assert.match(reference(nodes).props["aria-label"], /^200 g peanuts,/);
     assert.equal(reference(nodes).props.href, "#footnote-note");
     assert.equal(reference(nodes).props.id, "footnote-ref-note");
