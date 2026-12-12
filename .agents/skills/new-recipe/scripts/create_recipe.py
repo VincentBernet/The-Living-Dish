@@ -31,8 +31,14 @@ def display_name(value: str, slug: str) -> str:
     return cleaned.title() if cleaned.islower() else cleaned
 
 
+def replace_template_slug(value: str, slug: str) -> str:
+    template_image_prefix = TEMPLATE_SLUG.replace("-", "_")
+    image_prefix = slug.replace("-", "_")
+    return value.replace(TEMPLATE_SLUG, slug).replace(template_image_prefix, image_prefix)
+
+
 def replace_template_values(content: str, slug: str, name: str, recipe_date: str) -> str:
-    content = content.replace(TEMPLATE_SLUG, slug)
+    content = replace_template_slug(content, slug)
     content = re.sub(
         r'(?m)^title: "Lorem ipsum dolor sit amet"$',
         f"title: {json.dumps(name, ensure_ascii=False)}",
@@ -117,7 +123,7 @@ def main() -> None:
         if not source.is_file():
             continue
         relative_parts = [
-            part.replace(TEMPLATE_SLUG, shared_slug)
+            replace_template_slug(part, shared_slug)
             for part in source.relative_to(template_image_dir).parts
         ]
         target = target_image_dir.joinpath(*relative_parts)

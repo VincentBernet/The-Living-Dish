@@ -22,6 +22,7 @@ const script = path.join(
   ".agents/skills/new-recipe/scripts/create_recipe.py",
 );
 const templateSlug = "lorem-ipsum-recipe";
+const templateImagePrefix = "lorem_ipsum_recipe";
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(tmpdir(), "living-dish-scaffold-"));
@@ -51,6 +52,7 @@ test("scaffolds localized names and slugs with a shared translation key and imag
   const root = await fixture(t);
   const frSlug = "huile-pimentee-aux-echalotes";
   const enSlug = "chili-crisp-with-shallots";
+  const imagePrefix = "huile_pimentee_aux_echalotes";
   await scaffold(
     root,
     "Huile pimentée aux échalotes",
@@ -70,13 +72,19 @@ test("scaffolds localized names and slugs with a shared translation key and imag
     assert.ok(content.includes(`\ntranslationKey: ${frSlug}\n`));
     assert.ok(
       content.includes(
-        `\nimage: /images/recipes/${frSlug}/${frSlug}-horizontal.png\n`,
+        `\nimage: /images/recipes/${frSlug}/${imagePrefix}-couverture-horizontal.png\n`,
+      ),
+    );
+    assert.ok(
+      content.includes(
+        `\nsocialImage: /images/recipes/${frSlug}/${imagePrefix}-couverture-og.jpg\n`,
       ),
     );
     assert.ok(content.includes("\ndraft: true\n"));
     assert.ok(content.includes("\npubDate: 2026-11-12\n"));
     assert.ok(content.includes("\nupdatedDate: 2026-11-12\n"));
     assert.ok(!content.includes(templateSlug));
+    assert.ok(!content.includes(templateImagePrefix));
   }
 
   const templateImages = path.join(
@@ -86,7 +94,9 @@ test("scaffolds localized names and slugs with a shared translation key and imag
   const images = path.join(root, `public/images/recipes/${frSlug}`);
   for (const name of await readdir(templateImages)) {
     assert.deepEqual(
-      await readFile(path.join(images, name.replaceAll(templateSlug, frSlug))),
+      await readFile(
+        path.join(images, name.replaceAll(templateImagePrefix, imagePrefix)),
+      ),
       await readFile(path.join(templateImages, name)),
     );
   }
