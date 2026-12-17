@@ -13,6 +13,7 @@ interface Props {
   servingsUnit?: ServingsUnit;
   locale: Locale;
   title: string;
+  titleId?: string;
   showMeasurementSystemToggle?: boolean;
   ingredientsImage?: string;
   ingredientsImageOrientation?: "horizontal" | "vertical";
@@ -25,6 +26,7 @@ export default function ServingsScaler({
   servingsUnit,
   locale,
   title,
+  titleId,
   showMeasurementSystemToggle = false,
   ingredientsImage,
   ingredientsImageOrientation = "horizontal",
@@ -55,7 +57,12 @@ export default function ServingsScaler({
   return (
     <div className="grid items-start gap-x-2 gap-y-4 md:grid-cols-[1.2fr_1.8fr]">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between md:col-span-2">
-        <h2 className="text-2xl font-serif font-bold text-warm-900">{title}</h2>
+        <h2
+          id={titleId}
+          className="scroll-mt-6 text-2xl font-serif font-bold text-warm-900"
+        >
+          {title}
+        </h2>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           {showMeasurementSystemToggle && (
             <div

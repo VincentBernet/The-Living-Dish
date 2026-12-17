@@ -1,0 +1,155 @@
+---
+import type { MarkdownHeading } from "astro";
+import type { Locale } from "../lib/recipes";
+
+interface Props {
+  historyHeadings: MarkdownHeading[];
+  recipeHeadings: MarkdownHeading[];
+  sourcesHeading?: MarkdownHeading;
+  locale: Locale;
+}
+
+const { historyHeadings, recipeHeadings, sourcesHeading, locale } = Astro.props;
+const labels = {
+  fr: { contents: "Sommaire", history: "Histoire", recipe: "Recette" },
+  en: { contents: "Contents", history: "History", recipe: "Recipe" },
+}[locale];
+const groups = [
+  { title: labels.history, headings: historyHeadings },
+  { title: labels.recipe, headings: recipeHeadings },
+  { title: null, headings: sourcesHeading ? [sourcesHeading] : [] },
+].filter(({ headings }) => headings.length > 0);
+const headings = groups.flatMap((group) => group.headings);
+---
+
+<div class="absolute inset-y-0 right-full hidden w-56 xl:block">
+  <details data-recipe-contents class="sticky top-[38svh] w-fit max-w-full">
+    <summary
+      class="flex cursor-pointer list-none items-center rounded-md px-2.5 py-3 hover:bg-warm-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:transition-colors"
+    >
+      <span class="sr-only">{labels.contents}</span>
+      <span aria-hidden="true" class="flex w-5 flex-col gap-2.5">
+        {
+          headings.map(() => (
+            <span
+              data-section-mark
+              class="h-0.5 w-4 rounded-full bg-warm-800/45 transition-[width,background-color] data-[current]:w-5 data-[current]:bg-accent-dark motion-reduce:transition-none"
+            />
+          ))
+        }
+      </span>
+    </summary>
+    <div class="absolute top-0 left-full w-44 pl-1">
+      <nav
+        aria-label={labels.contents}
+        class="max-h-[52svh] overflow-y-auto rounded-md border border-warm-200 bg-warm-50 p-2.5 shadow-sm"
+      >
+        <p
+          aria-hidden="true"
+          class="mb-1 px-1.5 text-xs font-semibold tracking-wide text-warm-800 uppercase"
+        >
+          {labels.contents}
+        </p>
+        <ul class="space-y-1">
+          {
+            groups.map(({ title, headings: groupHeadings }) => {
+              const links = groupHeadings.map(({ slug, text, depth }) => (
+                <li class:list={[{ "pl-3": depth > 2 }]}>
+                  <a
+                    href={`#${encodeURIComponent(slug)}`}
+                    class="block rounded-sm px-1.5 py-1 text-xs leading-snug text-warm-800 wrap-anywhere hover:bg-warm-100 hover:text-accent-dark focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent aria-[current=location]:font-semibold aria-[current=location]:text-accent-dark"
+                  >
+                    {text}
+                  </a>
+                </li>
+              ));
+
+              return title ? (
+                <li>
+                  <p class="px-1.5 py-1 text-xs font-semibold text-warm-900">
+                    {title}
+                  </p>
+                  <ul class="pl-2.5">{links}</ul>
+                </li>
+              ) : (
+                links
+              );
+            })
+          }
+        </ul>
+      </nav>
+    </div>
+  </details>
+</div>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
+
+<script>
+  const contents = document.querySelector<HTMLDetailsElement>(
+    "[data-recipe-contents]",
+  );
+  const summary = contents?.querySelector("summary");
+
+  if (contents && summary) {
+    const links = Array.from(
+      contents.querySelectorAll<HTMLAnchorElement>("nav a"),
+    );
+    const marks = contents.querySelectorAll("[data-section-mark]");
+    const sections = links.map((link) =>
+      document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    );
+    let currentIndex = -1;
+    let frame = 0;
+
+    function updateCurrentSection() {
+      frame = 0;
+      const atPageEnd =
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >=
+          document.documentElement.scrollHeight - 1;
+      const nextIndex = sections.findLastIndex(
+        (section) =>
+          section &&
+          (atPageEnd ||
+            section.getBoundingClientRect().top <= window.innerHeight * 0.3),
+      );
+      if (nextIndex === currentIndex) return;
+
+      links[currentIndex]?.removeAttribute("aria-current");
+      marks[currentIndex]?.removeAttribute("data-current");
+      links[nextIndex]?.setAttribute("aria-current", "location");
+      marks[nextIndex]?.setAttribute("data-current", "");
+      currentIndex = nextIndex;
+    }
+
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateCurrentSection);
+    }
+
+    contents.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && contents.open) {
+        contents.open = false;
+        summary.focus();
+      }
+    });
+
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (contents.open && !event.composedPath().includes(contents)) {
+          contents.open = false;
+        }
+      },
+      { capture: true },
+    );
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("load", scheduleUpdate, { once: true });
+    scheduleUpdate();
+  }
+</script>

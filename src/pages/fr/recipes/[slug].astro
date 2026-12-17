@@ -5,6 +5,7 @@ import Footnote from "../../../components/Footnote.astro";
 import ImageMosaic from "../../../components/ImageMosaic.astro";
 import HandwrittenNote from "../../../components/HandwrittenNote.astro";
 import Layout from "../../../layouts/Layout.astro";
+import RecipeContents from "../../../components/RecipeContents.astro";
 import RecipeCover from "../../../components/RecipeCover.astro";
 import StepList from "../../../components/StepList.astro";
 import ServingsScaler from "../../../components/ServingsScaler";
@@ -32,7 +33,18 @@ if (!recipe) {
   return Astro.redirect(`/${locale}/`);
 }
 
-const { Content } = await render(recipe);
+const { Content, headings } = await render(recipe);
+const ingredientsHeading = {
+  depth: 2,
+  slug: "recipe-ingredients",
+  text: "Ingrédients",
+};
+const stepsHeading = { depth: 2, slug: "recipe-steps", text: "Étapes" };
+const sourcesHeading = {
+  depth: 2,
+  slug: "recipe-sources",
+  text: "Inspiration & sources",
+};
 const alternateRecipe = await getAlternateRecipe(recipe, "en");
 const alternatePaths = {
   fr: `/fr/recipes/${slug}`,
@@ -64,7 +76,7 @@ const updatedDate = dateFormatter.format(
   locale={locale}
   alternates={alternatePaths}
 >
-  <article class="recipe-page mx-auto max-w-3xl px-4 py-12">
+  <article class="recipe-page relative mx-auto max-w-3xl px-4 py-12">
     <header class="mb-10">
       <h1 class="text-4xl font-serif font-bold text-warm-900">
         {recipe.data.title}
@@ -87,6 +99,15 @@ const updatedDate = dateFormatter.format(
       </div>
     </header>
 
+    <RecipeContents
+      historyHeadings={headings}
+      recipeHeadings={[ingredientsHeading, stepsHeading]}
+      sourcesHeading={recipe.data.sources.length > 0
+        ? sourcesHeading
+        : undefined}
+      locale={locale}
+    />
+
     {
       recipe.data.image && (
         <RecipeCover
@@ -108,7 +129,8 @@ const updatedDate = dateFormatter.format(
         baseServings={recipe.data.servings}
         servingsUnit={recipe.data.servingsUnit}
         locale={locale}
-        title="Ingrédients"
+        title={ingredientsHeading.text}
+        titleId={ingredientsHeading.slug}
         ingredientsImage={recipe.data.ingredientsImage}
         ingredientsImageOrientation={recipe.data.ingredientsImageOrientation}
         imageAlt={`Ingrédients pour ${recipe.data.title}`}
@@ -133,7 +155,12 @@ const updatedDate = dateFormatter.format(
       }
 
       <section class="mt-8">
-        <h2 class="mb-6 text-2xl font-serif font-bold text-warm-900">Étapes</h2>
+        <h2
+          id={stepsHeading.slug}
+          class="mb-6 scroll-mt-6 text-2xl font-serif font-bold text-warm-900"
+        >
+          {stepsHeading.text}
+        </h2>
         <StepList
           steps={recipe.data.steps}
           stepImages={recipe.data.stepImages}
@@ -161,7 +188,7 @@ const updatedDate = dateFormatter.format(
       {
         recipe.data.sources.length > 0 && (
           <section class="recipe-prose mt-10 max-w-none">
-            <h2>Inspiration &amp; sources</h2>
+            <h2 id={sourcesHeading.slug}>{sourcesHeading.text}</h2>
             {recipe.data.sourcesIntro && (
               <p set:html={marked.parseInline(recipe.data.sourcesIntro)} />
             )}
