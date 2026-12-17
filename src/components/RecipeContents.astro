@@ -86,6 +86,23 @@ const headings = groups.flatMap((group) => group.headings);
   summary::-webkit-details-marker {
     display: none;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(::details-content) {
+      details::details-content {
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 160ms ease,
+          content-visibility 160ms allow-discrete;
+      }
+
+      details[open]::details-content {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  }
 </style>
 
 <script>
