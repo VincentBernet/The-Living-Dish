@@ -3,6 +3,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
@@ -311,4 +313,42 @@ test("the optional toggle preserves servings, data and footnotes", async () => {
     assert.equal(ingredient.quantity, 100);
     assert.equal(nodes.find((node) => node.type === "input").props.value, 2);
   }
+});
+
+test("ingredient sections start new lists and preserve shared footnote references", async () => {
+  const { default: ServingsScaler } = await loadModule(
+    "../src/components/ServingsScaler.tsx",
+    {
+      "../lib/measurements": measurements,
+      "../lib/servings": servings,
+    },
+  );
+  const markup = renderToStaticMarkup(
+    createElement(ServingsScaler, {
+      ingredients: [
+        { quantity: 1, item: "cabbage", footnoteId: "note" },
+        { section: "Rice porridge", quantity: 475, unit: "ml", item: "water" },
+        { quantity: 2, unit: "tbsp", item: "rice flour", footnoteId: "note" },
+        { section: "Vegetables", quantity: 7, item: "spring onions" },
+      ],
+      baseServings: 4,
+      locale: "en",
+      title: "Ingredients",
+      imageAlt: "Ingredients",
+    }),
+  );
+
+  const lists = Array.from(
+    markup.matchAll(/<ul[^>]*>(.*?)<\/ul>/g),
+    (match) => match[1],
+  );
+  assert.equal(lists.length, 3);
+  assert.match(lists[0], /1 cabbage.*id="footnote-ref-note"/);
+  assert.match(
+    lists[1],
+    /475 ml water.*2 tbsp rice flour.*id="footnote-ref-note-2"/,
+  );
+  assert.match(lists[2], /7 spring onions/);
+  assert.match(markup, /<h3[^>]*>Rice porridge<\/h3><ul/);
+  assert.match(markup, /<h3[^>]*>Vegetables<\/h3><ul/);
 });

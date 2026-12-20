@@ -39,6 +39,13 @@ export default function ServingsScaler({
   const multiplier = servings / baseServings;
   const unitLabel = getServingsUnit(servings, locale, servingsUnit);
 
+  const sections: { title?: string; start: number }[] = [];
+  for (const [index, ingredient] of ingredients.entries()) {
+    if (index === 0 || ingredient.section) {
+      sections.push({ title: ingredient.section, start: index });
+    }
+  }
+
   const labels = {
     fr: {
       decrease: "Diminuer",
@@ -126,35 +133,49 @@ export default function ServingsScaler({
         </div>
       </div>
 
-      <div>
-        <ul className="space-y-2">
-          {ingredients.map((ingredient, index) => {
-            const ingredientLabel = formatIngredient(
-              ingredient,
-              multiplier,
-              measurementSystem,
-            );
+      <div className="space-y-5">
+        {sections.map(({ title, start }, sectionIndex) => (
+          <div key={start}>
+            {title && (
+              <h3 className="mb-2 font-semibold text-warm-900">{title}</h3>
+            )}
+            <ul className="space-y-2">
+              {ingredients
+                .slice(start, sections[sectionIndex + 1]?.start)
+                .map((ingredient, offset) => {
+                  const index = start + offset;
+                  const ingredientLabel = formatIngredient(
+                    ingredient,
+                    multiplier,
+                    measurementSystem,
+                  );
+                  const { footnoteId } = ingredient;
 
-            return (
-              <li key={index} className="flex items-start gap-2 text-warm-800">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                <span>
-                  {ingredientLabel}
-                  {ingredient.footnoteId && (
-                    <a
-                      id={`footnote-ref-${ingredient.footnoteId}${ingredients.findIndex((item) => item.footnoteId === ingredient.footnoteId) === index ? "" : `-${index}`}`}
-                      href={`#footnote-${ingredient.footnoteId}`}
-                      className="recipe-footnote-reference"
-                      aria-label={`${ingredientLabel}, ${labels[locale].seeNote}`}
+                  return (
+                    <li
+                      key={index}
+                      className="flex items-start gap-2 text-warm-800"
                     >
-                      *
-                    </a>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                      <span>
+                        {ingredientLabel}
+                        {footnoteId && (
+                          <a
+                            id={`footnote-ref-${footnoteId}${ingredients.findIndex((item) => item.footnoteId === footnoteId) === index ? "" : `-${index}`}`}
+                            href={`#footnote-${footnoteId}`}
+                            className="recipe-footnote-reference"
+                            aria-label={`${ingredientLabel}, ${labels[locale].seeNote}`}
+                          >
+                            *
+                          </a>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
+            </ul>
+          </div>
+        ))}
       </div>
 
       {ingredientsImage && (

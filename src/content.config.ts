@@ -30,6 +30,7 @@ const recipeSchema = z.object({
   translationKey: z.string(),
   ingredients: z.array(
     z.object({
+      section: z.string().trim().min(1).optional(),
       quantity: z.number().optional(),
       unit: z.string().optional(),
       item: z.string(),
