@@ -1,6 +1,11 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { Tags, type RecipeTag } from "./lib/recipe-tags";
+
+const recipeTagSchema = z.enum(
+  Object.values(Tags).flatMap((group): RecipeTag[] => Object.values(group)),
+);
 
 const recipeSchema = z.object({
   title: z.string(),
@@ -18,7 +23,7 @@ const recipeSchema = z.object({
     })
     .optional(),
   difficulty: z.enum(["easy", "medium", "hard"]),
-  tags: z.array(z.string()).default([]),
+  tags: z.array(recipeTagSchema).default([]),
   image: z.string().optional(),
   imageCaption: z.string().optional(),
   socialImage: z.string().optional(),
