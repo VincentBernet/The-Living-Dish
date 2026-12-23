@@ -127,6 +127,7 @@ const updatedDate = dateFormatter.format(
         client:load
         ingredients={recipe.data.ingredients}
         baseServings={recipe.data.servings}
+        allowFractionalServings={import.meta.env.DEV}
         servingsUnit={recipe.data.servingsUnit}
         locale={locale}
         title={ingredientsHeading.text}

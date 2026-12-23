@@ -14,6 +14,7 @@ interface Props {
   locale: Locale;
   title: string;
   titleId?: string;
+  allowFractionalServings?: boolean;
   showMeasurementSystemToggle?: boolean;
   ingredientsImage?: string;
   ingredientsImageOrientation?: "horizontal" | "vertical";
@@ -27,17 +28,32 @@ export default function ServingsScaler({
   locale,
   title,
   titleId,
+  allowFractionalServings = false,
   showMeasurementSystemToggle = false,
   ingredientsImage,
   ingredientsImageOrientation = "horizontal",
   imageAlt,
 }: Props) {
   const [servings, setServings] = useState(baseServings);
+  const [servingsInput, setServingsInput] = useState<string>();
   const [imageLoaded, setImageLoaded] = useState(false);
   const [measurementSystem, setMeasurementSystem] =
     useState<MeasurementSystem>("metric");
+  const servingStep = allowFractionalServings ? 0.1 : 1;
+  const maxServings = 20;
   const multiplier = servings / baseServings;
   const unitLabel = getServingsUnit(servings, locale, servingsUnit);
+
+  function adjustServings(direction: -1 | 1) {
+    setServingsInput(undefined);
+    setServings((current) => {
+      const next = current + direction * servingStep;
+      const rounded = allowFractionalServings ? Number(next.toFixed(1)) : next;
+      return direction === -1
+        ? Math.max(servingStep, rounded)
+        : Math.min(maxServings, rounded);
+    });
+  }
 
   const sections: { title?: string; start: number }[] = [];
   for (const [index, ingredient] of ingredients.entries()) {
@@ -103,7 +119,7 @@ export default function ServingsScaler({
             </label>
             <button
               type="button"
-              onClick={() => setServings((s) => Math.max(1, s - 1))}
+              onClick={() => adjustServings(-1)}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-warm-200 bg-white text-warm-900 transition-colors hover:bg-warm-100"
               aria-label={labels[locale].decrease}
             >
@@ -112,18 +128,29 @@ export default function ServingsScaler({
             <input
               id="servings"
               type="number"
-              min={1}
-              max={20}
-              value={servings}
+              min={servingStep}
+              max={maxServings}
+              step={servingStep}
+              value={servingsInput ?? servings}
+              onBlur={() => setServingsInput(undefined)}
               onChange={(e) => {
-                const value = parseInt(e.target.value, 10);
+                const input = e.currentTarget;
+                if (allowFractionalServings) {
+                  setServingsInput(input.value);
+                  if (input.value && input.validity.valid) {
+                    setServings(input.valueAsNumber);
+                  }
+                  return;
+                }
+
+                const value = parseInt(input.value, 10);
                 if (!isNaN(value) && value >= 1) setServings(value);
               }}
               className="w-13 rounded-md border border-warm-200 bg-white px-2 py-1 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <button
               type="button"
-              onClick={() => setServings((s) => Math.min(20, s + 1))}
+              onClick={() => adjustServings(1)}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-warm-200 bg-white text-warm-900 transition-colors hover:bg-warm-100"
               aria-label={labels[locale].increase}
             >
